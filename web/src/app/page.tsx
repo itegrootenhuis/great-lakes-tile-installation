@@ -21,6 +21,7 @@ export default async function HomePage() {
   const slides = gallery.images.map((image, i) => ({
     key: image._key,
     src: urlFor(image).width(1500).height(1000).fit('crop').url(),
+    full: urlFor(image).width(2400).fit('max').url(),
     alt: image.alt?.trim() || image.caption?.trim() || `${gallery.heading}, photo ${i + 1}`,
     caption: image.caption,
     lqip: image.lqip,
@@ -81,7 +82,7 @@ export default async function HomePage() {
 
       {showGallery && (
         <section id="gallery" className="section">
-          <div className="container-page max-w-[960px]">
+          <div className="container-page">
             <SectionHeading eyebrow={gallery.eyebrow} heading={gallery.heading} intro={gallery.intro} />
             <GalleryCarousel slides={slides} label={gallery.heading} />
           </div>
