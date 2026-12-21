@@ -1,0 +1,16 @@
+{
+  "name": "great-lakes-tile-installation",
+  "private": true,
+  "description": "Great Lakes Tile Installation website: Next.js frontend (web/) and Sanity Studio (studio/)",
+  "scripts": {
+    "install:all": "npm --prefix studio install && npm --prefix web install",
+    "dev:web": "npm --prefix web run dev",
+    "dev:studio": "npm --prefix studio run dev",
+    "build": "npm --prefix studio run build && npm --prefix web run build",
+    "lint": "npm --prefix studio run lint && npm --prefix web run lint",
+    "typegen": "npm --prefix studio run typegen"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
