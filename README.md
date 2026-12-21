@@ -2,64 +2,91 @@
 
 Marketing website for Great Lakes Tile Installation, a Michigan tile installer.
 
-Built with [Astro](https://astro.build): plain HTML/CSS output, no client-side framework, and
-third-party `<script>` embeds drop straight into a component.
+The repo root is a small monorepo with two independent apps:
+
+| Folder    | What it is                                                                                      | Local URL             |
+| --------- | ----------------------------------------------------------------------------------------------- | --------------------- |
+| `web/`    | Next.js 16 (App Router, TypeScript, Tailwind CSS v4): the public website                       | http://localhost:3000 |
+| `studio/` | Sanity Studio (standalone): where site content is edited. Project `hi2c2h3n`, dataset `production` | http://localhost:3333 |
+
+Each app has its own `package.json` and `node_modules`. No workspace tooling is needed. Requires Node.js 22.12 or newer.
 
 ## Getting started
 
-Requires Node.js 22.12 or newer.
-
 ```bash
-npm install
-npm run dev      # http://localhost:4321
-npm run build    # static site in dist/
-npm run preview  # serve the built site
+npm run install:all   # installs studio/ and web/
+npm run dev:web       # Next.js on :3000
+npm run dev:studio    # Sanity Studio on :3333 (in a second terminal)
 ```
 
-`dist/` is fully static and can be hosted anywhere (Netlify, Vercel, Cloudflare Pages, GitHub Pages, S3).
+Other root scripts: `npm run build` builds both apps, `npm run lint` lints both, and `npm run typegen` regenerates the Sanity types.
 
-## Pages
+### One-time Sanity setup
 
-| Route      | File                     | Contents                                         |
-| ---------- | ------------------------ | ------------------------------------------------ |
-| `/`        | `src/pages/index.astro`  | Hero, services, why us, quote section (`#quote`) |
-| `/contact` | `src/pages/contact.astro`| Phone and email                                  |
-| `/quote`   | `src/pages/quote.astro`  | Dedicated quote page                             |
+The web app reads published content from the public `production` dataset without a token, so it runs as-is.
+Editing content needs a Sanity login:
 
-## Business details
+1. **Log in:** `cd studio && npx sanity login`. Use an account that is a member of the Great Lakes Tile Installation project (`hi2c2h3n`).
+2. **Seed the starter content** (optional, recommended): `cd studio && npm run seed`.
+   This imports the current site copy from `studio/seed/initial-content.ndjson` into the four singleton documents, so the Studio isn't blank.
+   It uses `--missing`, so it never overwrites documents that already exist.
+3. **Enter the real phone and email:** open the Studio, go to **Site Settings → Contact details**, and publish.
+4. **Deploy the Studio** (optional): `cd studio && npx sanity deploy` hosts it at `<name>.sanity.studio`.
+   If you host the Studio anywhere else, add that URL as a CORS origin with credentials: `npx sanity cors add https://your-studio-host --credentials`.
+5. **Deploy the schema** (optional, for Sanity MCP/AI tools): `cd studio && npx sanity schemas deploy`.
 
-Phone, email and other business details live in one place: `src/config/site.ts`.
-**The phone number and email are placeholders**: replace `phone` and `email` there and every page updates.
+`http://localhost:3333` is already an allowed CORS origin on the project. The web app only fetches from Sanity on the server, so it needs no CORS origin and no token.
+
+## Content model (Sanity)
+
+Four singleton documents, registered with `document.singletons` in `studio/sanity.config.ts`.
+Each document ID matches its type name.
+
+| Document        | Fields                                                                                                          | Used on                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `siteSettings`  | business name, tagline, service area, **phone**, **email**, default meta description                            | Header, footer, all pages |
+| `homePage`      | hero (eyebrow, heading, intro, button label), services (heading + list), why us (heading + list), quote section | `/`                      |
+| `contactPage`   | eyebrow, heading, intro, closing note                                                                           | `/contact`               |
+| `quotePage`     | eyebrow, heading, intro, message shown while the quote widget is off                                            | `/quote`, home `#quote`  |
+
+Services and "why us" reasons use a shared `feature` object (title + description). Schemas live in `studio/schemaTypes/`.
+
+## How the web app gets content
+
+- `web/src/sanity/queries.ts`: one GROQ query (`SITE_CONTENT_QUERY`) that loads all four singletons.
+- `web/src/sanity/content.ts`: `getSiteContent()` runs the query inside `'use cache'` with `cacheLife('minutes')`, so pages are static and refresh about once a minute after edits are published.
+- **Fallbacks:** `web/src/content/fallback.ts` holds default copy for every field. Any empty field, empty list, or missing document (or Sanity being unreachable) falls back to it, so the site renders fully against an empty dataset.
+  The phone `(555) 555-0123` and email `your-email@example.com` there are placeholders.
+- **Types:** `web/sanity.types.ts` is generated by Sanity TypeGen (configured in `studio/sanity.cli.ts`). Run `npm run typegen` after changing schemas or queries.
+
+To make edits show up instantly instead of within a minute, add a Sanity webhook that calls a `revalidateTag('sanity')` route. Not needed yet.
 
 ## Quote widget integration point
 
 The site is set up to embed a third-party tile-quote widget. Everything goes through a single component:
 
-- **Component:** `src/components/QuoteWidget.astro`, the only place the embed code lives.
-- **Config:** `quoteWidget` in `src/config/site.ts`.
+- **Component:** `web/src/components/quote-widget.tsx`, the only place the embed code lives.
+- **Config:** `web/src/config/quote-widget.ts`. This is kept in code, not Sanity, so CMS editors can't inject scripts into the site.
 - **Where it renders:** the `/quote` page and the `#quote` section at the bottom of the home page.
-  The "Get a free quote" buttons and the "Get a Quote" nav link point there.
+  The "Get a free quote" button and the "Get a Quote" nav link point there.
 
-Until `quoteWidget.scriptSrc` is set, the component shows a "call or email us for a quote" fallback.
-
-To turn the widget on, fill in the config with the vendor's values:
+Until `scriptSrc` is set, the component shows the "call or email us for a quote" message from the `quotePage` document.
+To turn the widget on, fill in the vendor's values:
 
 ```ts
 export const quoteWidget = {
   scriptSrc: 'https://widget.vendor.example/embed.js',
   containerId: 'tile-quote-widget',
-  attributes: { 'data-account-id': 'YOUR_ACCOUNT_ID' },
-};
+  attributes: {'data-account-id': 'YOUR_ACCOUNT_ID'},
+}
 ```
 
-This renders:
+This renders `<div id="tile-quote-widget" data-account-id="…">` and loads the script with `next/script` (`strategy="afterInteractive"`).
+If the vendor's snippet looks different (an inline init call, an iframe, a custom element), edit only the enabled branch of `quote-widget.tsx`.
+If the site later adds a Content-Security-Policy, allow the vendor's script and frame origins there.
+To show the widget somewhere new, render `<QuoteWidget />` there instead of copying the snippet.
 
-```html
-<div id="tile-quote-widget" data-account-id="YOUR_ACCOUNT_ID"></div>
-<script async src="https://widget.vendor.example/embed.js"></script>
-```
+## Deploying the website
 
-If the vendor's snippet looks different (an inline init call, an iframe, a custom element), edit the
-`enabled` branch of `QuoteWidget.astro` only. Keep scripts as `is:inline` so Astro leaves them
-untouched. If the widget should appear somewhere new, render `<QuoteWidget />` there instead of
-copying the snippet.
+`web/` is a standard Next.js app (for example Vercel with the root directory set to `web`). No environment variables are required.
+`NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` are optional overrides (see `web/.env.example`).
