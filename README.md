@@ -52,7 +52,12 @@ Each document ID matches its type name.
 
 Services and "why us" cards use a shared `feature` object (title + description). If a section has no complete cards in Sanity, the built-in cards are shown; once you add one card, the Sanity list replaces the built-in list (so run the seed first to start from the current cards).
 
-**Photo gallery:** the home page shows a carousel of project photos between "What we install" and "Why Great Lakes" (`web/src/components/gallery-carousel.tsx`). In Studio, open **Home Page → Photo gallery** and add photos. Drag to reorder, set each photo's hotspot to choose what stays in the 3:2 frame, and fill in the alt text. Captions are optional. The section stays hidden until at least one photo is added, so there are no default photos. Images load from the Sanity CDN at the size each screen needs, through a custom `next/image` loader. The carousel supports swipe, arrow buttons, dots and the keyboard (← → Home End), and has no autoplay.
+**Photo gallery:** the home page shows a carousel of project photos between "What we install" and "Why Great Lakes" (`web/src/components/gallery-carousel.tsx`). In Studio, open **Home Page → Photo gallery** and add photos. Drag to reorder, fill in the alt text, and add a caption if you like. The section stays hidden until at least one photo is added.
+
+- **Carousel:** the current photo sits large in the center, with the previous and next photos smaller and dimmed on each side. Click a side photo to move to it, or use swipe, the arrows, the dots or the keyboard (← → Home End). There's no autoplay.
+- **Photo shapes:** a photo whose shape is close to the 4:3 frame fills it, cropped around its hotspot. Other photos (tall phone shots, wide logos) are shown whole on a blurred copy of themselves.
+- **Lightbox:** clicking the center photo opens the full, uncropped photo in a full-screen viewer (`gallery-lightbox.tsx`, a native modal `<dialog>`). It has a counter, the caption, arrows, swipe and ← → Home End. Esc, the close button or clicking the background closes it. Focus stays inside the viewer while it's open, the page doesn't scroll behind it, and focus returns to the carousel on close.
+- **Images:** they load from the Sanity CDN at the size each screen needs, through a custom `next/image` loader (`sanity-image-loader.ts`).
 
 The site has no phone call-to-action anywhere: the header button, hero button and quote fallback all email the Site Settings address. The phone field is only used in the business structured data for search engines. Each page has a shared `seo` object (title, meta description, share image, hide from search engines). Schemas live in `studio/schemaTypes/`.
 

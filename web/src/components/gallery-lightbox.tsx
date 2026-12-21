@@ -16,7 +16,7 @@ type GalleryLightboxProps = {
 const SWIPE_DISTANCE = 50
 
 const iconButton =
-  'grid h-12 w-12 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:pointer-events-none disabled:opacity-0'
+  'grid h-12 w-12 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-white/10'
 
 export function GalleryLightbox({slides, index, onIndexChange, onClose}: GalleryLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -73,7 +73,7 @@ export function GalleryLightbox({slides, index, onIndexChange, onClose}: Gallery
       onClick={(event) => {
         if (event.target === event.currentTarget) dialogRef.current?.close()
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-white backdrop:bg-[#0c1a29]/95"
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-[#0c1a29] p-0 text-white backdrop:bg-[#0c1a29]"
     >
       {slide && index !== null && (
         <div className="flex h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -105,7 +105,7 @@ export function GalleryLightbox({slides, index, onIndexChange, onClose}: Gallery
               type="button"
               aria-label="Previous photo"
               onClick={() => go(index - 1)}
-              disabled={index === 0}
+              aria-disabled={index === 0}
               className={`${iconButton} absolute top-1/2 left-3 -translate-y-1/2 max-sm:hidden sm:left-5`}
             >
               <Chevron direction="left" />
@@ -114,7 +114,7 @@ export function GalleryLightbox({slides, index, onIndexChange, onClose}: Gallery
               type="button"
               aria-label="Next photo"
               onClick={() => go(index + 1)}
-              disabled={index >= count - 1}
+              aria-disabled={index >= count - 1}
               className={`${iconButton} absolute top-1/2 right-3 -translate-y-1/2 max-sm:hidden sm:right-5`}
             >
               <Chevron direction="right" />
@@ -122,11 +122,11 @@ export function GalleryLightbox({slides, index, onIndexChange, onClose}: Gallery
           </div>
 
           <div className="flex min-h-16 items-center justify-center gap-4 px-4 pb-5 text-center">
-            <button type="button" aria-label="Previous photo" onClick={() => go(index - 1)} disabled={index === 0} className={`${iconButton} sm:hidden`}>
+            <button type="button" aria-label="Previous photo" onClick={() => go(index - 1)} aria-disabled={index === 0} className={`${iconButton} sm:hidden`}>
               <Chevron direction="left" />
             </button>
             <p className="max-w-[60ch] text-[0.98rem] text-white/85">{slide.caption}</p>
-            <button type="button" aria-label="Next photo" onClick={() => go(index + 1)} disabled={index >= count - 1} className={`${iconButton} sm:hidden`}>
+            <button type="button" aria-label="Next photo" onClick={() => go(index + 1)} aria-disabled={index >= count - 1} className={`${iconButton} sm:hidden`}>
               <Chevron direction="right" />
             </button>
           </div>

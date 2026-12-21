@@ -18,14 +18,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const {settings, home, quote} = await getSiteContent()
   const {hero, services, gallery, whyUs} = home
-  const slides = gallery.images.map((image, i) => ({
-    key: image._key,
-    src: urlFor(image).width(1500).height(1000).fit('crop').url(),
-    full: urlFor(image).width(2400).fit('max').url(),
-    alt: image.alt?.trim() || image.caption?.trim() || `${gallery.heading}, photo ${i + 1}`,
-    caption: image.caption,
-    lqip: image.lqip,
-  }))
+  const slides = gallery.images.map((image, i) => {
+    // Photos close to the 4:3 frame fill it (cropped around the hotspot); others are shown whole.
+    const fill = !!image.aspectRatio && Math.abs(image.aspectRatio / (4 / 3) - 1) <= 0.15
+    return {
+      key: image._key,
+      fit: fill ? ('cover' as const) : ('contain' as const),
+      src: fill
+        ? urlFor(image).width(1600).height(1200).fit('crop').url()
+        : urlFor(image).width(1600).fit('max').url(),
+      full: urlFor(image).width(2400).fit('max').url(),
+      alt: image.alt?.trim() || image.caption?.trim() || `${gallery.heading}, photo ${i + 1}`,
+      caption: image.caption,
+      lqip: image.lqip,
+    }
+  })
   const showGallery = slides.length > 0
 
   return (

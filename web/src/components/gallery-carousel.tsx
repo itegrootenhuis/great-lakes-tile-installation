@@ -7,7 +7,9 @@ import {sanityImageLoader} from './sanity-image-loader'
 
 export type CarouselSlide = {
   key: string
-  /** Sanity CDN URL cropped to the 3:2 frame around the hotspot. */
+  /** `cover` fills the 4:3 frame (cropped around the hotspot); `contain` shows the whole photo. */
+  fit: 'cover' | 'contain'
+  /** Sanity CDN URL sized to the 4:3 frame. */
   src: string
   /** Uncropped Sanity CDN URL for the full-screen viewer. */
   full: string
@@ -59,6 +61,24 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
     }
   }, [])
 
+  // Re-center the current photo when the carousel is resized (window resize, phone rotation).
+  const activeRef = useRef(active)
+  useEffect(() => {
+    activeRef.current = active
+  }, [active])
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    let width = track.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (track.clientWidth === width) return
+      width = track.clientWidth
+      goTo(activeRef.current, true)
+    })
+    observer.observe(track)
+    return () => observer.disconnect()
+  }, [goTo])
+
   useEffect(() => {
     // Keep keyboard focus on the centered photo as the carousel moves.
     const track = trackRef.current
@@ -78,7 +98,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
 
   const current = slides[Math.min(active, count - 1)]
   const arrowClass =
-    'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-card/95 text-navy shadow-md transition hover:bg-card disabled:pointer-events-none disabled:opacity-0 max-sm:hidden'
+    'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-card/95 text-navy shadow-md transition hover:bg-card aria-disabled:cursor-default aria-disabled:opacity-40 max-sm:hidden'
 
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
@@ -86,7 +106,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
         <div
           ref={trackRef}
           id={trackId}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[7%] py-5 [scrollbar-width:none] sm:gap-4 sm:px-[15%] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-[10%] py-5 [scrollbar-width:none] sm:gap-4 sm:px-[15%] [&::-webkit-scrollbar]:hidden"
         >
           {slides.map((slide, i) => {
             const isActive = i === active
@@ -96,27 +116,34 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${i + 1} of ${count}`}
-                className="w-[86%] flex-none snap-center snap-always sm:w-[70%]"
+                className="w-full flex-none snap-center snap-always"
               >
                 <button
                   type="button"
                   tabIndex={isActive ? 0 : -1}
                   aria-label={isActive ? `View larger: ${slide.alt}` : `Show photo ${i + 1}: ${slide.alt}`}
                   onClick={() => (isActive ? setLightboxIndex(i) : goTo(i))}
-                  className={`relative block aspect-[3/2] w-full overflow-hidden rounded-2xl bg-slate-100 transition duration-300 ease-out motion-reduce:transition-none ${
+                  className={`relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 transition duration-300 ease-out motion-reduce:transition-none ${
                     isActive
                       ? 'cursor-zoom-in shadow-[0_1px_2px_rgba(30,58,86,0.08),0_18px_40px_-18px_rgba(30,58,86,0.45)]'
-                      : 'scale-[0.86] cursor-pointer opacity-55 hover:opacity-80'
+                      : `scale-[0.88] cursor-pointer opacity-55 hover:opacity-80 ${i < active ? 'origin-right' : 'origin-left'}`
                   }`}
                 >
+                  {slide.fit === 'contain' && slide.lqip && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 scale-110 bg-cover bg-center opacity-70 blur-xl"
+                      style={{backgroundImage: `url(${slide.lqip})`}}
+                    />
+                  )}
                   <Image
                     loader={sanityImageLoader}
                     src={slide.src}
                     alt=""
                     fill
-                    sizes="(min-width: 640px) min(70vw, 790px), 86vw"
-                    className="object-cover"
-                    placeholder={slide.lqip ? 'blur' : 'empty'}
+                    sizes="(min-width: 640px) min(70vw, 790px), 80vw"
+                    className={slide.fit === 'contain' ? 'object-contain' : 'object-cover'}
+                    placeholder={slide.lqip && slide.fit === 'cover' ? 'blur' : 'empty'}
                     blurDataURL={slide.lqip ?? undefined}
                     priority={i === 0}
                   />
@@ -143,7 +170,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
               aria-controls={trackId}
               aria-label="Previous photo"
               onClick={() => goTo(active - 1)}
-              disabled={active === 0}
+              aria-disabled={active === 0}
               className={`${arrowClass} left-[calc(15%-1.375rem)]`}
             >
               <Chevron direction="left" />
@@ -153,7 +180,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
               aria-controls={trackId}
               aria-label="Next photo"
               onClick={() => goTo(active + 1)}
-              disabled={active >= count - 1}
+              aria-disabled={active >= count - 1}
               className={`${arrowClass} right-[calc(15%-1.375rem)]`}
             >
               <Chevron direction="right" />
@@ -162,7 +189,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
         )}
       </div>
 
-      <div className="mx-auto flex min-h-11 w-[86%] flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:w-[70%]">
+      <div className="mx-auto flex min-h-11 w-[80%] flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:w-[70%]">
         <p className="text-[0.95rem] text-muted" aria-live="polite">
           {current?.caption}
           <span className="sr-only">{` Photo ${Math.min(active, count - 1) + 1} of ${count}`}</span>
