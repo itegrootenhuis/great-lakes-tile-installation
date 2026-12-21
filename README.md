@@ -27,10 +27,11 @@ The web app reads published content from the public `production` dataset without
 Editing content needs a Sanity login:
 
 1. **Log in:** `cd studio && npx sanity login`. Use an account that is a member of the Great Lakes Tile Installation project (`hi2c2h3n`).
-2. **Seed the starter content** (optional, recommended): `cd studio && npm run seed`.
-   This imports the current site copy from `studio/seed/initial-content.ndjson` into the four singleton documents, so the Studio isn't blank.
-   It uses `--missing`, so it never overwrites documents that already exist.
-3. **Enter the real phone and email:** open the Studio, go to **Site Settings → Contact details**, and publish.
+2. **Fill in the starter content** (recommended): `cd studio && npm run seed`.
+   This copies the current site copy from `studio/seed/initial-content.ndjson` into the four singleton documents, so every field and card list in the Studio starts filled in.
+   It is safe to re-run: it creates documents that don't exist and fills **only empty fields**. Anything already entered in the Studio is left unchanged.
+   (`scripts/seed-defaults.ts`, run with `sanity exec --with-user-token`.)
+3. **Enter the real email:** open the Studio, go to **Site Settings → Contact details**, and publish.
 4. **Deploy the Studio** (optional): `cd studio && npx sanity deploy` hosts it at `<name>.sanity.studio`.
    If you host the Studio anywhere else, add that URL as a CORS origin with credentials: `npx sanity cors add https://your-studio-host --credentials`.
 5. **Deploy the schema** (optional, for Sanity MCP/AI tools): `cd studio && npx sanity schemas deploy`.
@@ -44,19 +45,21 @@ Each document ID matches its type name.
 
 | Document        | Fields                                                                                                          | Used on                  |
 | --------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `siteSettings`  | business name, tagline, service area, **phone**, **email**, city/state/ZIP, areas served, profile links, SEO defaults | Header, footer, all pages, structured data |
-| `homePage`      | hero (eyebrow, heading, intro, button label), services (heading + list), why us (heading + list), quote section, SEO | `/`                      |
-| `contactPage`   | eyebrow, heading, intro, closing note, SEO                                                                      | `/contact`               |
-| `quotePage`     | eyebrow, heading, intro, message shown while the quote widget is off, SEO                                       | `/quote`, home `#quote`  |
+| `siteSettings`  | business name, service area, **email**, header button label, footer (heading, text, copyright line), phone (structured data only), city/state/ZIP, areas served, profile links, SEO defaults | Header, footer, all pages, structured data |
+| `homePage`      | hero (eyebrow, heading, intro, button label, button goes to quote page or email), "What we install" and "Why Great Lakes" sections (eyebrow, heading, subheading, cards you can add, remove and drag to reorder), quote section, SEO | `/`                      |
+| `contactPage`   | eyebrow, heading, intro, email card (label, hint), closing note, SEO                                            | `/contact`               |
+| `quotePage`     | eyebrow, heading, intro, message and button label shown while the quote widget is off, SEO                      | `/quote`, home `#quote`  |
 
-Services and "why us" reasons use a shared `feature` object (title + description). Each page has a shared `seo` object (title, meta description, share image, hide from search engines). Schemas live in `studio/schemaTypes/`.
+Services and "why us" cards use a shared `feature` object (title + description). If a section has no complete cards in Sanity, the built-in cards are shown; once you add one card, the Sanity list replaces the built-in list (so run the seed first to start from the current cards).
+
+The site has no phone call-to-action anywhere: the header button, hero button and quote fallback all email the Site Settings address. The phone field is only used in the business structured data for search engines. Each page has a shared `seo` object (title, meta description, share image, hide from search engines). Schemas live in `studio/schemaTypes/`.
 
 ## How the web app gets content
 
 - `web/src/sanity/queries.ts`: one GROQ query (`SITE_CONTENT_QUERY`) that loads all four singletons.
-- `web/src/sanity/content.ts`: `getSiteContent()` runs the query inside `'use cache'` with `cacheLife('minutes')`, so pages are static and refresh about once a minute after edits are published.
+- `web/src/sanity/content.ts`: `getSiteContent()` runs the query inside `'use cache'` with a 60-second revalidate, so pages are static and refresh about a minute after edits are published (immediately in `npm run dev`, which also skips the Sanity CDN).
 - **Fallbacks:** `web/src/content/fallback.ts` holds default copy for every field. Any empty field, empty list, or missing document (or Sanity being unreachable) falls back to it, so the site renders fully against an empty dataset.
-  The phone `(555) 555-0123` and email `your-email@example.com` there are placeholders.
+  The email `your-email@example.com` there is a placeholder.
 - **Types:** `web/sanity.types.ts` is generated by Sanity TypeGen (configured in `studio/sanity.cli.ts`). Run `npm run typegen` after changing schemas or queries.
 
 To make edits show up instantly instead of within a minute, add a Sanity webhook that calls a `revalidateTag('sanity')` route. Not needed yet.
@@ -75,9 +78,9 @@ Everything is generated with Next.js metadata APIs; there are no hand-written `<
 
 **Where each value comes from:**
 
-- **Title and description:** the page's own **SEO** tab in Studio. If that's empty, the page's built-in copy in `web/src/content/fallback.ts` is used. The **SEO defaults** in Site Settings apply to pages with no copy of their own, such as the 404 page.
+- **Title and description:** the **SEO** section at the bottom of each page in Studio. If that's empty, the page's built-in copy in `web/src/content/fallback.ts` is used. The **SEO defaults** in Site Settings apply to pages with no copy of their own, such as the 404 page.
 - **Share image:** the page's SEO image, then the default image in Site Settings, then `og-image.png`. Sanity images are cropped to 1200×630 around their hotspot.
-- **Structured data:** business name, phone, email, city/state/ZIP, areas served and profile links come from Site Settings. The services list comes from the home page. The placeholder phone and email are left out until real ones are entered.
+- **Structured data:** business name, phone, email, city/state/ZIP, areas served and profile links come from Site Settings. The services list comes from the home page. Phone is included only if one is entered; the placeholder email is left out.
 - **Hide from search engines** on a page adds `noindex` and drops it from the sitemap.
 
 **Site URL:** set `NEXT_PUBLIC_SITE_URL` (for example `https://www.example.com`, no trailing slash) in production. Canonical URLs, `og:url`, the sitemap and structured data use it. On Vercel it falls back to the production domain automatically. Locally it is `http://localhost:3000`.

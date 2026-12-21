@@ -6,6 +6,7 @@ export const client = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: true,
+  // Skip the CDN in development so edits published in Studio show up right away.
+  useCdn: process.env.NODE_ENV === 'production',
   perspective: 'published',
 })

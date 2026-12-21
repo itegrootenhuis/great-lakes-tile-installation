@@ -54,6 +54,7 @@ export type QuotePage = {
   fallback?: {
     heading?: string;
     text?: string;
+    buttonLabel?: string;
   };
   seo?: Seo;
 };
@@ -67,6 +68,10 @@ export type ContactPage = {
   eyebrow?: string;
   heading?: string;
   intro?: string;
+  emailCard?: {
+    label?: string;
+    hint?: string;
+  };
   closingNote?: string;
   seo?: Seo;
 };
@@ -82,6 +87,7 @@ export type HomePage = {
     heading?: string;
     lead?: string;
     primaryCtaLabel?: string;
+    primaryCtaTarget?: "quote" | "email";
   };
   services?: {
     eyebrow?: string;
@@ -133,10 +139,15 @@ export type SiteSettings = {
   _updatedAt: string;
   _rev: string;
   businessName?: string;
-  tagline?: string;
   serviceArea?: string;
   phone?: string;
   email?: string;
+  headerCtaLabel?: string;
+  footer?: {
+    heading?: string;
+    text?: string;
+    copyright?: string;
+  };
   address?: {
     city?: string;
     region?: string;
@@ -322,14 +333,19 @@ export type AllSanitySchemaTypes =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SITE_CONTENT_QUERY
-// Query: {  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    businessName, tagline, serviceArea, phone, email,    address{city, region, postalCode},    areaServed,    socialLinks,    defaultSeo{title, description, image}  },  "home": *[_type == "homePage" && _id == "homePage"][0]{    _updatedAt,    hero{eyebrow, heading, lead, primaryCtaLabel},    services{eyebrow, heading, intro, items[]{_key, title, description}},    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},    quote{eyebrow, heading},    seo{title, description, image, noIndex}  },  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{    _updatedAt, eyebrow, heading, intro, closingNote,    seo{title, description, image, noIndex}  },  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{    _updatedAt, eyebrow, heading, intro, fallback{heading, text},    seo{title, description, image, noIndex}  }}
+// Query: {  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    businessName, serviceArea, phone, email, headerCtaLabel,    footer{heading, text, copyright},    address{city, region, postalCode},    areaServed,    socialLinks,    defaultSeo{title, description, image}  },  "home": *[_type == "homePage" && _id == "homePage"][0]{    _updatedAt,    hero{eyebrow, heading, lead, primaryCtaLabel, primaryCtaTarget},    services{eyebrow, heading, intro, items[]{_key, title, description}},    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},    quote{eyebrow, heading},    seo{title, description, image, noIndex}  },  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{    _updatedAt, eyebrow, heading, intro, emailCard{label, hint}, closingNote,    seo{title, description, image, noIndex}  },  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{    _updatedAt, eyebrow, heading, intro, fallback{heading, text, buttonLabel},    seo{title, description, image, noIndex}  }}
 export type SITE_CONTENT_QUERY_RESULT = {
   settings: {
     businessName: string | null;
-    tagline: string | null;
     serviceArea: string | null;
     phone: string | null;
     email: string | null;
+    headerCtaLabel: string | null;
+    footer: {
+      heading: string | null;
+      text: string | null;
+      copyright: string | null;
+    } | null;
     address: {
       city: string | null;
       region: string | null;
@@ -356,6 +372,7 @@ export type SITE_CONTENT_QUERY_RESULT = {
       heading: string | null;
       lead: string | null;
       primaryCtaLabel: string | null;
+      primaryCtaTarget: "email" | "quote" | null;
     } | null;
     services: {
       eyebrow: string | null;
@@ -399,6 +416,10 @@ export type SITE_CONTENT_QUERY_RESULT = {
     eyebrow: string | null;
     heading: string | null;
     intro: string | null;
+    emailCard: {
+      label: string | null;
+      hint: string | null;
+    } | null;
     closingNote: string | null;
     seo: {
       title: string | null;
@@ -421,6 +442,7 @@ export type SITE_CONTENT_QUERY_RESULT = {
     fallback: {
       heading: string | null;
       text: string | null;
+      buttonLabel: string | null;
     } | null;
     seo: {
       title: string | null;
@@ -440,7 +462,7 @@ export type SITE_CONTENT_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    businessName, tagline, serviceArea, phone, email,\n    address{city, region, postalCode},\n    areaServed,\n    socialLinks,\n    defaultSeo{title, description, image}\n  },\n  "home": *[_type == "homePage" && _id == "homePage"][0]{\n    _updatedAt,\n    hero{eyebrow, heading, lead, primaryCtaLabel},\n    services{eyebrow, heading, intro, items[]{_key, title, description}},\n    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},\n    quote{eyebrow, heading},\n    seo{title, description, image, noIndex}\n  },\n  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{\n    _updatedAt, eyebrow, heading, intro, closingNote,\n    seo{title, description, image, noIndex}\n  },\n  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{\n    _updatedAt, eyebrow, heading, intro, fallback{heading, text},\n    seo{title, description, image, noIndex}\n  }\n}': SITE_CONTENT_QUERY_RESULT;
+    '{\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    businessName, serviceArea, phone, email, headerCtaLabel,\n    footer{heading, text, copyright},\n    address{city, region, postalCode},\n    areaServed,\n    socialLinks,\n    defaultSeo{title, description, image}\n  },\n  "home": *[_type == "homePage" && _id == "homePage"][0]{\n    _updatedAt,\n    hero{eyebrow, heading, lead, primaryCtaLabel, primaryCtaTarget},\n    services{eyebrow, heading, intro, items[]{_key, title, description}},\n    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},\n    quote{eyebrow, heading},\n    seo{title, description, image, noIndex}\n  },\n  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{\n    _updatedAt, eyebrow, heading, intro, emailCard{label, hint}, closingNote,\n    seo{title, description, image, noIndex}\n  },\n  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{\n    _updatedAt, eyebrow, heading, intro, fallback{heading, text, buttonLabel},\n    seo{title, description, image, noIndex}\n  }\n}': SITE_CONTENT_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

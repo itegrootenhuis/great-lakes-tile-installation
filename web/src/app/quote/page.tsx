@@ -16,7 +16,7 @@ export default async function QuotePage() {
     <section className="section">
       <div className="container-page max-w-[820px]">
         <SectionHeading as="h1" eyebrow={quote.eyebrow} heading={quote.heading} intro={quote.intro} />
-        <QuoteWidget phone={settings.phone} email={settings.email} fallback={quote.fallback} />
+        <QuoteWidget email={settings.email} fallback={quote.fallback} />
       </div>
     </section>
   )

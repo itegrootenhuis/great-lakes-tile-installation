@@ -9,6 +9,7 @@ export const siteSettings = defineType({
   groups: [
     {name: 'business', title: 'Business', default: true},
     {name: 'contact', title: 'Contact details'},
+    {name: 'headerFooter', title: 'Header & footer'},
     {name: 'local', title: 'Local SEO'},
     {name: 'seo', title: 'SEO defaults'},
   ],
@@ -20,28 +21,47 @@ export const siteSettings = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'tagline',
-      type: 'string',
-      group: 'business',
-      description: 'Short line used in the footer.',
-    }),
-    defineField({
       name: 'serviceArea',
       type: 'string',
       group: 'business',
-      description: 'For example "Michigan" or "West Michigan".',
+      description: 'For example "Michigan" or "West Michigan". Used in the home page hero label and contact page.',
     }),
     defineField({
       name: 'phone',
       type: 'string',
       group: 'contact',
-      description: 'Shown as written, e.g. (616) 555-0123.',
+      description:
+        'Not shown on the website. If filled in, it is included in the business details Google reads (structured data).',
     }),
     defineField({
       name: 'email',
       type: 'string',
       group: 'contact',
+      description: 'Used by every "Email" button on the site and shown in the footer and on the contact page.',
       validation: (rule) => rule.email(),
+    }),
+    defineField({
+      name: 'headerCtaLabel',
+      title: 'Header button label',
+      type: 'string',
+      group: 'headerFooter',
+      description: 'The button in the top right of the site. It opens an email to the address above.',
+    }),
+    defineField({
+      name: 'footer',
+      type: 'object',
+      group: 'headerFooter',
+      options: {collapsible: false},
+      fields: [
+        defineField({name: 'heading', type: 'string', description: 'Large text at the top left of the footer.'}),
+        defineField({name: 'text', type: 'string', description: 'Line under the footer heading.'}),
+        defineField({
+          name: 'copyright',
+          title: 'Copyright line',
+          type: 'string',
+          description: 'Bottom line of the footer, e.g. "© Great Lakes Tile Installation. All rights reserved."',
+        }),
+      ],
     }),
     defineField({
       name: 'address',

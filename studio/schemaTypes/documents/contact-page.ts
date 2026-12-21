@@ -6,26 +6,32 @@ export const contactPage = defineType({
   title: 'Contact Page',
   type: 'document',
   icon: EnvelopeIcon,
-  description: 'The phone number and email come from Site Settings.',
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    {name: 'seo', title: 'SEO'},
-  ],
+  description: 'The email address itself comes from Site Settings.',
   fields: [
-    defineField({name: 'eyebrow', type: 'string', group: 'content'}),
-    defineField({name: 'heading', type: 'string', group: 'content'}),
-    defineField({name: 'intro', type: 'text', group: 'content', rows: 3}),
+    defineField({name: 'eyebrow', type: 'string', description: 'Small label above the heading.'}),
+    defineField({name: 'heading', type: 'string'}),
+    defineField({name: 'intro', type: 'text', rows: 3}),
+    defineField({
+      name: 'emailCard',
+      title: 'Email card',
+      type: 'object',
+      options: {collapsible: false},
+      fields: [
+        defineField({name: 'label', type: 'string', description: 'Small label above the email address.'}),
+        defineField({name: 'hint', type: 'string', description: 'Line under the email address.'}),
+      ],
+    }),
     defineField({
       name: 'closingNote',
       type: 'string',
-      group: 'content',
-      description: 'Line under the contact cards. Leave empty to show "Proudly serving homeowners across <service area>."',
+      description:
+        'Line under the email card. Leave empty to show "Proudly serving homeowners across <service area>."',
     }),
     defineField({
       name: 'seo',
       title: 'SEO',
       type: 'seo',
-      group: 'seo',
+      options: {collapsible: true, collapsed: true},
     }),
   ],
   preview: {

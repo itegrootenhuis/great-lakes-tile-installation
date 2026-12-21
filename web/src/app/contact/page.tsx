@@ -1,6 +1,6 @@
 import type {Metadata} from 'next'
 import {SectionHeading} from '@/components/section-heading'
-import {mailHref, telHref} from '@/lib/contact-links'
+import {mailHref} from '@/lib/contact-links'
 import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
 
@@ -31,9 +31,13 @@ export default async function ContactPage() {
     <section className="section">
       <div className="container-page max-w-[860px]">
         <SectionHeading as="h1" eyebrow={contact.eyebrow} heading={contact.heading} intro={contact.intro} />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <ContactCard label="Phone" value={settings.phone} href={telHref(settings.phone)} hint="Tap to call" />
-          <ContactCard label="Email" value={settings.email} href={mailHref(settings.email)} hint="Tap to email" />
+        <div className="max-w-[520px]">
+          <ContactCard
+            label={contact.emailCard.label}
+            value={settings.email}
+            href={mailHref(settings.email)}
+            hint={contact.emailCard.hint}
+          />
         </div>
         <p className="mt-8 text-muted">
           {contact.closingNote || `Proudly serving homeowners across ${settings.serviceArea}.`}

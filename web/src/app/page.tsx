@@ -4,7 +4,7 @@ import Link from 'next/link'
 import {LocalBusinessJsonLd} from '@/components/local-business-json-ld'
 import {QuoteWidget} from '@/components/quote-widget'
 import {SectionHeading} from '@/components/section-heading'
-import {telHref} from '@/lib/contact-links'
+import {mailHref} from '@/lib/contact-links'
 import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
 
@@ -27,15 +27,18 @@ export default async function HomePage() {
             <h1 className="heading-1">{hero.heading}</h1>
             <p className="max-w-[34rem] text-[1.15rem] text-muted">{hero.lead}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link className="btn btn-primary" href="/quote">
-                {hero.primaryCtaLabel}
-              </Link>
-              <a className="btn btn-ghost" href={telHref(settings.phone)}>
-                Call {settings.phone}
-              </a>
+              {hero.primaryCtaTarget === 'email' ? (
+                <a className="btn btn-primary" href={mailHref(settings.email)}>
+                  {hero.primaryCtaLabel}
+                </a>
+              ) : (
+                <Link className="btn btn-primary" href="/quote">
+                  {hero.primaryCtaLabel}
+                </Link>
+              )}
             </div>
           </div>
-          <div className="max-w-[480px] overflow-hidden rounded-2xl bg-paper shadow-[0_1px_2px_rgba(30,58,86,0.08),0_18px_40px_-18px_rgba(30,58,86,0.35)] lg:max-w-none">
+          <div className="hidden overflow-hidden rounded-2xl bg-paper shadow-[0_1px_2px_rgba(30,58,86,0.08),0_18px_40px_-18px_rgba(30,58,86,0.35)] lg:block">
             <Image
               src="/logo.png"
               alt={`${settings.businessName} logo`}
@@ -83,7 +86,7 @@ export default async function HomePage() {
       <section id="quote" className="section section-alt">
         <div className="container-page max-w-[820px]">
           <SectionHeading eyebrow={home.quote.eyebrow} heading={home.quote.heading} />
-          <QuoteWidget phone={settings.phone} email={settings.email} fallback={quote.fallback} />
+          <QuoteWidget email={settings.email} fallback={quote.fallback} />
         </div>
       </section>
     </>

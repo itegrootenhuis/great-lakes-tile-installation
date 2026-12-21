@@ -6,33 +6,32 @@ export const quotePage = defineType({
   title: 'Quote Page',
   type: 'document',
   icon: BillIcon,
-  description:
-    'Copy for the /quote page. The quote widget itself is configured in the web app code, not here.',
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    {name: 'seo', title: 'SEO'},
-  ],
+  description: 'Copy for the Get a Quote page. The quote widget itself is configured in the web app code.',
   fields: [
-    defineField({name: 'eyebrow', type: 'string', group: 'content'}),
-    defineField({name: 'heading', type: 'string', group: 'content'}),
-    defineField({name: 'intro', type: 'text', group: 'content', rows: 2}),
+    defineField({name: 'eyebrow', type: 'string', description: 'Small label above the heading.'}),
+    defineField({name: 'heading', type: 'string'}),
+    defineField({name: 'intro', type: 'text', rows: 2}),
     defineField({
       name: 'fallback',
-      title: 'Message while the quote widget is off',
+      title: 'Quote box (shown until the quote widget is turned on)',
       type: 'object',
-      group: 'content',
-      description: 'Shown on /quote and the home page quote section until the widget is enabled.',
+      description: 'Appears on the Get a Quote page and in the quote section at the bottom of the home page.',
       options: {collapsible: false},
       fields: [
         defineField({name: 'heading', type: 'string'}),
         defineField({name: 'text', type: 'text', rows: 2}),
+        defineField({
+          name: 'buttonLabel',
+          type: 'string',
+          description: 'Opens an email to the Site Settings address.',
+        }),
       ],
     }),
     defineField({
       name: 'seo',
       title: 'SEO',
       type: 'seo',
-      group: 'seo',
+      options: {collapsible: true, collapsed: true},
     }),
   ],
   preview: {

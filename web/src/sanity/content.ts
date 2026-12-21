@@ -6,7 +6,12 @@ import {withFallback} from './with-fallback'
 
 export async function getSiteContent(): Promise<SiteContent> {
   'use cache'
-  cacheLife('minutes')
+  // Short windows so published edits show up within about a minute, even in an open browser tab.
+  if (process.env.NODE_ENV === 'development') {
+    cacheLife('seconds')
+  } else {
+    cacheLife({stale: 60, revalidate: 60, expire: 3600})
+  }
   cacheTag('sanity')
 
   try {

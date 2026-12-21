@@ -34,14 +34,9 @@ export default async function RootLayout({children}: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${merriweather.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col">
-        <Header businessName={settings.businessName} phone={settings.phone} />
+        <Header businessName={settings.businessName} email={settings.email} ctaLabel={settings.headerCtaLabel} />
         <main className="flex-1">{children}</main>
-        <Footer
-          businessName={settings.businessName}
-          tagline={settings.tagline}
-          phone={settings.phone}
-          email={settings.email}
-        />
+        <Footer footer={settings.footer} email={settings.email} />
       </body>
     </html>
   )

@@ -12,7 +12,7 @@
     "deploy-graphql": "sanity graphql deploy",
     "typegen": "sanity schemas extract --force && sanity typegen generate",
     "lint": "eslint .",
-    "seed": "sanity dataset import seed/initial-content.ndjson production --missing"
+    "seed": "sanity exec scripts/seed-defaults.ts --with-user-token"
   },
   "keywords": [
     "sanity"
@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^7.0.0",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",

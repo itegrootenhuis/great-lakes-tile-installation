@@ -1,31 +1,25 @@
-import {mailHref, telHref} from '@/lib/contact-links'
+import type {SiteContent} from '@/content/fallback'
+import {mailHref} from '@/lib/contact-links'
 
 type FooterProps = {
-  businessName: string
-  tagline: string
-  phone: string
+  footer: SiteContent['settings']['footer']
   email: string
 }
 
-export function Footer({businessName, tagline, phone, email}: FooterProps) {
+export function Footer({footer, email}: FooterProps) {
   return (
     <footer className="bg-navy pt-12 pb-6 text-[#dbe4ec]">
       <div className="container-page flex flex-wrap justify-between gap-6">
         <div>
-          <p className="mb-1 font-serif text-[1.2rem] font-bold text-white">{businessName}</p>
-          <p className="text-footer-muted">{tagline}</p>
+          <p className="mb-1 font-serif text-[1.2rem] font-bold text-white">{footer.heading}</p>
+          <p className="text-footer-muted">{footer.text}</p>
         </div>
-        <div className="flex flex-col gap-1">
-          <a className="text-white no-underline hover:underline" href={telHref(phone)}>
-            {phone}
-          </a>
-          <a className="text-white no-underline hover:underline" href={mailHref(email)}>
-            {email}
-          </a>
-        </div>
+        <a className="self-start text-white no-underline hover:underline" href={mailHref(email)}>
+          {email}
+        </a>
       </div>
       <div className="container-page mt-8 border-t border-white/15 pt-5 text-sm text-footer-muted">
-        © {businessName}. All rights reserved.
+        {footer.copyright}
       </div>
     </footer>
   )

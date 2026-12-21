@@ -1,5 +1,5 @@
 import type {HomeAndConstructionBusiness, WebSite, WithContext} from 'schema-dts'
-import {PLACEHOLDER_EMAIL, PLACEHOLDER_PHONE, type SiteContent} from '@/content/fallback'
+import {PLACEHOLDER_EMAIL, type SiteContent} from '@/content/fallback'
 import {absoluteUrl, siteUrl} from '@/lib/site-url'
 
 type Props = {
@@ -29,11 +29,10 @@ export function LocalBusinessJsonLd({settings, services}: Props) {
     '@id': businessId,
     name: settings.businessName,
     description: settings.defaultSeo.description,
-    slogan: settings.tagline,
     url: absoluteUrl('/'),
     logo: absoluteUrl('/logo.png'),
     image: absoluteUrl('/og-image.png'),
-    ...(settings.phone !== PLACEHOLDER_PHONE && {telephone: settings.phone}),
+    ...(settings.phone && {telephone: settings.phone}),
     ...(settings.email !== PLACEHOLDER_EMAIL && {email: settings.email}),
     address: {
       '@type': 'PostalAddress',

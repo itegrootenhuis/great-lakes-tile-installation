@@ -3,8 +3,7 @@ import type {SanityImageSource} from '@sanity/image-url'
 type Feature = {_key?: string; title: string; description: string}
 type SeoImage = Extract<SanityImageSource, {asset: unknown}> | null
 
-// PLACEHOLDER values: kept out of structured data until real ones are entered in Sanity.
-export const PLACEHOLDER_PHONE = '(555) 555-0123'
+// PLACEHOLDER: kept out of structured data until a real address is entered in Sanity.
 export const PLACEHOLDER_EMAIL = 'your-email@example.com'
 
 const homeTitle = 'Michigan Tile Installer | Great Lakes Tile Installation'
@@ -15,10 +14,16 @@ const homeDescription =
 export const fallbackContent = {
   settings: {
     businessName: 'Great Lakes Tile Installation',
-    tagline: 'Expert tile installation across Michigan',
     serviceArea: 'Michigan',
-    phone: PLACEHOLDER_PHONE,
+    // Not shown on the site; only included in structured data when set.
+    phone: '',
     email: PLACEHOLDER_EMAIL,
+    headerCtaLabel: 'Email for Quote',
+    footer: {
+      heading: 'Great Lakes Tile Installation',
+      text: 'Expert tile installation across Michigan',
+      copyright: '© Great Lakes Tile Installation. All rights reserved.',
+    },
     address: {city: '', region: 'MI', postalCode: ''},
     areaServed: [] as string[],
     socialLinks: [] as string[],
@@ -31,6 +36,7 @@ export const fallbackContent = {
       heading: 'Tile work built to last, installed with care.',
       lead: 'From bathroom remodels to kitchen backsplashes and full-home floors, Great Lakes Tile Installation delivers precise, durable tile work for Michigan homeowners.',
       primaryCtaLabel: 'Get a free quote',
+      primaryCtaTarget: 'quote',
     },
     services: {
       eyebrow: 'Services',
@@ -104,12 +110,13 @@ export const fallbackContent = {
     eyebrow: 'Contact',
     heading: 'Let’s talk about your project',
     intro:
-      'Call or email to schedule a free estimate. Share a few details about the space, the tile you have in mind and your timeline, and we’ll get back to you promptly.',
+      'Email us to schedule a free estimate. Share a few details about the space, the tile you have in mind and your timeline, and we’ll get back to you promptly.',
+    emailCard: {label: 'Email', hint: 'Tap to send us an email'},
     closingNote: '',
     seo: {
       title: 'Contact Us for a Free Tile Estimate | Great Lakes Tile',
       description:
-        'Call or email Great Lakes Tile Installation to schedule a free estimate for shower, bathroom, backsplash or tile floor installation anywhere in Michigan.',
+        'Email Great Lakes Tile Installation to schedule a free estimate for shower, bathroom, backsplash or tile floor installation anywhere in Michigan.',
       image: null as SeoImage,
       noIndex: false,
     },
@@ -121,7 +128,8 @@ export const fallbackContent = {
     intro: 'Tell us about your tile project and we’ll put together a clear, up-front estimate.',
     fallback: {
       heading: 'Online instant quotes are coming soon.',
-      text: 'In the meantime, tell us about your project and we’ll get back to you with a free estimate.',
+      text: 'In the meantime, email us about your project and we’ll get back to you with a free estimate.',
+      buttonLabel: 'Email us for a quote',
     },
     seo: {
       title: 'Free Tile Installation Quote in Michigan | Great Lakes Tile',
