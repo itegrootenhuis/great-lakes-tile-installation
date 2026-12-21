@@ -1,12 +1,14 @@
 import type {Metadata} from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import {GalleryCarousel} from '@/components/gallery-carousel'
 import {LocalBusinessJsonLd} from '@/components/local-business-json-ld'
 import {QuoteWidget} from '@/components/quote-widget'
 import {SectionHeading} from '@/components/section-heading'
 import {MailLink} from '@/components/mail-link'
 import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
+import {urlFor} from '@/sanity/image'
 
 export async function generateMetadata(): Promise<Metadata> {
   const {settings, home} = await getSiteContent()
@@ -15,7 +17,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const {settings, home, quote} = await getSiteContent()
-  const {hero, services, whyUs} = home
+  const {hero, services, gallery, whyUs} = home
+  const slides = gallery.images.map((image, i) => {
+    // Photos close to the 4:3 frame fill it (cropped around the hotspot); others are shown whole.
+    const fill = !!image.aspectRatio && Math.abs(image.aspectRatio / (4 / 3) - 1) <= 0.15
+    return {
+      key: image._key,
+      fit: fill ? ('cover' as const) : ('contain' as const),
+      src: fill
+        ? urlFor(image).width(1600).height(1200).fit('crop').url()
+        : urlFor(image).width(1600).fit('max').url(),
+      full: urlFor(image).width(2400).fit('max').url(),
+      alt: image.alt?.trim() || image.caption?.trim() || `${gallery.heading}, photo ${i + 1}`,
+      caption: image.caption,
+      lqip: image.lqip,
+    }
+  })
+  const showGallery = slides.length > 0
 
   return (
     <>
@@ -69,7 +87,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="why-us" className="section">
+      {showGallery && (
+        <section id="gallery" className="section">
+          <div className="container-page">
+            <SectionHeading eyebrow={gallery.eyebrow} heading={gallery.heading} intro={gallery.intro} />
+          </div>
+          <GalleryCarousel slides={slides} label={gallery.heading} />
+        </section>
+      )}
+
+      <section id="why-us" className={showGallery ? 'section section-alt' : 'section'}>
         <div className="container-page grid items-start gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[1fr_1.2fr]">
           <SectionHeading eyebrow={whyUs.eyebrow} heading={whyUs.heading} intro={whyUs.intro} />
           <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
@@ -83,7 +110,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="quote" className="section section-alt">
+      <section id="quote" className={showGallery ? 'section' : 'section section-alt'}>
         <div className="container-page max-w-[820px]">
           <SectionHeading eyebrow={home.quote.eyebrow} heading={home.quote.heading} />
           <QuoteWidget email={settings.email} fallback={quote.fallback} />

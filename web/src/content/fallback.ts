@@ -2,6 +2,13 @@ import type {SanityImageSource} from '@sanity/image-url'
 
 type Feature = {_key?: string; title: string; description: string}
 type SeoImage = Extract<SanityImageSource, {asset: unknown}> | null
+export type GalleryImage = Extract<SanityImageSource, {asset: unknown}> & {
+  _key: string
+  alt: string | null
+  caption: string | null
+  lqip: string | null
+  aspectRatio: number | null
+}
 
 // PLACEHOLDER: kept out of structured data until a real address is entered in Sanity.
 export const PLACEHOLDER_EMAIL = 'your-email@example.com'
@@ -88,6 +95,13 @@ export const fallbackContent = {
           description: 'Cracked tiles replaced, tired grout refreshed and leaky showers resealed.',
         },
       ] as Feature[],
+    },
+    // The section is hidden until photos are added in Sanity, so there are no default images.
+    gallery: {
+      eyebrow: 'Our work',
+      heading: 'Recent projects',
+      intro: 'A look at recent showers, floors and backsplashes from around Michigan.',
+      images: [] as GalleryImage[],
     },
     whyUs: {
       eyebrow: 'Why Great Lakes',

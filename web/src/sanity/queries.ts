@@ -13,6 +13,13 @@ export const SITE_CONTENT_QUERY = defineQuery(`{
     _updatedAt,
     hero{eyebrow, heading, lead, primaryCtaLabel, primaryCtaTarget},
     services{eyebrow, heading, intro, items[]{_key, title, description}},
+    gallery{
+      eyebrow, heading, intro,
+      images[defined(asset)]{_key, asset, hotspot, crop, alt, caption,
+        "lqip": asset->metadata.lqip,
+        "aspectRatio": asset->metadata.dimensions.aspectRatio
+      }
+    },
     whyUs{eyebrow, heading, intro, items[]{_key, title, description}},
     quote{eyebrow, heading},
     seo{title, description, image, noIndex}
