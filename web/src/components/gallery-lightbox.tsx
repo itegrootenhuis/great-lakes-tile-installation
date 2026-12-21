@@ -16,7 +16,7 @@ type GalleryLightboxProps = {
 const SWIPE_DISTANCE = 50
 
 const iconButton =
-  'grid h-12 w-12 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-white/10'
+  'grid h-12 w-12 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20'
 
 export function GalleryLightbox({slides, index, onIndexChange, onClose}: GalleryLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -37,8 +37,9 @@ export function GalleryLightbox({slides, index, onIndexChange, onClose}: Gallery
     }
   }, [open])
 
+  // Navigation wraps around: after the last photo comes the first, and before the first comes the last.
   const go = (next: number) => {
-    if (next >= 0 && next < count) onIndexChange(next)
+    if (count > 1) onIndexChange(((next % count) + count) % count)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -101,34 +102,40 @@ export function GalleryLightbox({slides, index, onIndexChange, onClose}: Gallery
                 className="object-contain"
               />
             </div>
-            <button
-              type="button"
-              aria-label="Previous photo"
-              onClick={() => go(index - 1)}
-              aria-disabled={index === 0}
-              className={`${iconButton} absolute top-1/2 left-3 -translate-y-1/2 max-sm:hidden sm:left-5`}
-            >
-              <Chevron direction="left" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next photo"
-              onClick={() => go(index + 1)}
-              aria-disabled={index >= count - 1}
-              className={`${iconButton} absolute top-1/2 right-3 -translate-y-1/2 max-sm:hidden sm:right-5`}
-            >
-              <Chevron direction="right" />
-            </button>
+            {count > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous photo"
+                  onClick={() => go(index - 1)}
+                  className={`${iconButton} absolute top-1/2 left-3 -translate-y-1/2 max-sm:hidden sm:left-5`}
+                >
+                  <Chevron direction="left" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next photo"
+                  onClick={() => go(index + 1)}
+                  className={`${iconButton} absolute top-1/2 right-3 -translate-y-1/2 max-sm:hidden sm:right-5`}
+                >
+                  <Chevron direction="right" />
+                </button>
+              </>
+            )}
           </div>
 
           <div className="flex min-h-16 items-center justify-center gap-4 px-4 pb-5 text-center">
-            <button type="button" aria-label="Previous photo" onClick={() => go(index - 1)} aria-disabled={index === 0} className={`${iconButton} sm:hidden`}>
-              <Chevron direction="left" />
-            </button>
+            {count > 1 && (
+              <button type="button" aria-label="Previous photo" onClick={() => go(index - 1)} className={`${iconButton} sm:hidden`}>
+                <Chevron direction="left" />
+              </button>
+            )}
             <p className="max-w-[60ch] text-[0.98rem] text-white/85">{slide.caption}</p>
-            <button type="button" aria-label="Next photo" onClick={() => go(index + 1)} aria-disabled={index >= count - 1} className={`${iconButton} sm:hidden`}>
-              <Chevron direction="right" />
-            </button>
+            {count > 1 && (
+              <button type="button" aria-label="Next photo" onClick={() => go(index + 1)} className={`${iconButton} sm:hidden`}>
+                <Chevron direction="right" />
+              </button>
+            )}
           </div>
         </div>
       )}
