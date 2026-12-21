@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import {mailHref} from '@/lib/contact-links'
+import {MailLink} from '@/components/mail-link'
 import {NavLinks} from './nav-links'
 
 type HeaderProps = {businessName: string; email: string; ctaLabel: string}
@@ -26,9 +26,9 @@ export function Header({businessName, email, ctaLabel}: HeaderProps) {
           className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 md:w-auto md:justify-start md:gap-x-6"
         >
           <NavLinks />
-          <a className="btn btn-primary hidden px-[1.1rem] py-[0.55rem] md:inline-flex" href={mailHref(email)}>
+          <MailLink className="btn btn-primary hidden px-[1.1rem] py-[0.55rem] md:inline-flex" email={email}>
             {ctaLabel}
-          </a>
+          </MailLink>
         </nav>
       </div>
     </header>
