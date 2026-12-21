@@ -18,6 +18,7 @@ export const fallbackContent = {
     // Not shown on the site; only included in structured data when set.
     phone: '',
     email: PLACEHOLDER_EMAIL,
+    emailSubject: 'Quote Request',
     headerCtaLabel: 'Email for Quote',
     footer: {
       heading: 'Great Lakes Tile Installation',

@@ -41,6 +41,14 @@ export const siteSettings = defineType({
       validation: (rule) => rule.email(),
     }),
     defineField({
+      name: 'emailSubject',
+      title: 'Email subject',
+      type: 'string',
+      group: 'contact',
+      description: 'Pre-filled subject line when a visitor clicks any email link or button on the site.',
+      initialValue: 'Quote Request',
+    }),
+    defineField({
       name: 'headerCtaLabel',
       title: 'Header button label',
       type: 'string',
