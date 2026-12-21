@@ -7,6 +7,7 @@ export type GalleryImage = Extract<SanityImageSource, {asset: unknown}> & {
   alt: string | null
   caption: string | null
   lqip: string | null
+  aspectRatio: number | null
 }
 
 // PLACEHOLDER: kept out of structured data until a real address is entered in Sanity.
