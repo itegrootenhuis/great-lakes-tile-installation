@@ -1,7 +1,8 @@
 /**
  * Fills every empty string, missing object or empty list in `value` from `fallback`.
  * Object list items are only kept when all of their text fields are filled in.
- * A `null` fallback marks an optional field (such as an image) that is passed through as-is.
+ * A `null` fallback marks an optional field (such as an image) that is passed through as-is,
+ * and an empty fallback list passes through every object item (such as gallery images).
  */
 export function withFallback<T>(fallback: T, value: unknown): T {
   if (fallback === null) {
@@ -15,6 +16,12 @@ export function withFallback<T>(fallback: T, value: unknown): T {
   }
   if (Array.isArray(fallback)) {
     if (!Array.isArray(value)) return fallback
+    if (fallback.length === 0) {
+      return value.flatMap((item) => {
+        if (typeof item === 'string') return item.trim() ? [item.trim()] : []
+        return item && typeof item === 'object' ? [item] : []
+      }) as T
+    }
     const sample = fallback[0]
     const items =
       sample === undefined || typeof sample === 'string'

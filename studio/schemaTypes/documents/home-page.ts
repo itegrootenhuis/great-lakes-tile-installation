@@ -57,6 +57,45 @@ export const homePage = defineType({
       fields: cardSectionFields,
     }),
     defineField({
+      name: 'gallery',
+      title: 'Photo gallery (below "What we install")',
+      type: 'object',
+      description: 'A swipeable carousel of project photos. The section is hidden until at least one photo is added.',
+      options: {collapsible: true, collapsed: false},
+      fields: [
+        defineField({name: 'eyebrow', type: 'string', description: 'Small label above the heading.'}),
+        defineField({name: 'heading', type: 'string'}),
+        defineField({name: 'intro', title: 'Subheading', type: 'text', rows: 3}),
+        defineField({
+          name: 'images',
+          title: 'Photos',
+          type: 'array',
+          description: 'Add, remove or drag to reorder. Landscape photos work best; set the hotspot to choose what stays in frame.',
+          options: {layout: 'grid'},
+          of: [
+            defineArrayMember({
+              type: 'image',
+              options: {hotspot: true},
+              fields: [
+                defineField({
+                  name: 'alt',
+                  title: 'Alt text',
+                  type: 'string',
+                  description: 'Describe the photo for people using screen readers, e.g. "Walk-in shower with white subway tile".',
+                  validation: (rule) => rule.required().warning('Alt text helps accessibility and search.'),
+                }),
+                defineField({
+                  name: 'caption',
+                  type: 'string',
+                  description: 'Optional. Shown under the photo.',
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    }),
+    defineField({
       name: 'whyUs',
       title: 'Why us section ("Why Great Lakes")',
       type: 'object',
