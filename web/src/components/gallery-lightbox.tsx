@@ -73,7 +73,7 @@ export function GalleryLightbox({slides, index, onIndexChange, onClose}: Gallery
       onClick={(event) => {
         if (event.target === event.currentTarget) dialogRef.current?.close()
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-[#0c1a29] p-0 text-white backdrop:bg-[#0c1a29]"
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-[#0c1a29]/65 p-0 text-white backdrop-blur-sm backdrop:bg-transparent"
     >
       {slide && index !== null && (
         <div className="flex h-full flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>

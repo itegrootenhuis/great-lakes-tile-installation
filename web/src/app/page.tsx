@@ -91,8 +91,8 @@ export default async function HomePage() {
         <section id="gallery" className="section">
           <div className="container-page">
             <SectionHeading eyebrow={gallery.eyebrow} heading={gallery.heading} intro={gallery.intro} />
-            <GalleryCarousel slides={slides} label={gallery.heading} />
           </div>
+          <GalleryCarousel slides={slides} label={gallery.heading} />
         </section>
       )}
 

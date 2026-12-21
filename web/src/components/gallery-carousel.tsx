@@ -101,12 +101,19 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
     'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-card/95 text-navy shadow-md transition hover:bg-card aria-disabled:cursor-default aria-disabled:opacity-40 max-sm:hidden'
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      // --peek is the space on each side of the centered photo where the neighbors show.
+      className="[--peek:10%] sm:[--peek:15%] lg:[--peek:max(20%,calc((100%-900px)/2))]"
+    >
       <div className="relative">
         <div
           ref={trackRef}
           id={trackId}
-          className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-[10%] py-5 [scrollbar-width:none] sm:gap-4 sm:px-[15%] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-(--peek) py-5 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
         >
           {slides.map((slide, i) => {
             const isActive = i === active
@@ -141,7 +148,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
                     src={slide.src}
                     alt=""
                     fill
-                    sizes="(min-width: 640px) min(70vw, 790px), 80vw"
+                    sizes="(min-width: 1024px) min(60vw, 900px), (min-width: 640px) 70vw, 80vw"
                     className={slide.fit === 'contain' ? 'object-contain' : 'object-cover'}
                     placeholder={slide.lqip && slide.fit === 'cover' ? 'blur' : 'empty'}
                     blurDataURL={slide.lqip ?? undefined}
@@ -171,7 +178,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
               aria-label="Previous photo"
               onClick={() => goTo(active - 1)}
               aria-disabled={active === 0}
-              className={`${arrowClass} left-[calc(15%-1.375rem)]`}
+              className={`${arrowClass} left-[calc(var(--peek)-1.375rem)]`}
             >
               <Chevron direction="left" />
             </button>
@@ -181,7 +188,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
               aria-label="Next photo"
               onClick={() => goTo(active + 1)}
               aria-disabled={active >= count - 1}
-              className={`${arrowClass} right-[calc(15%-1.375rem)]`}
+              className={`${arrowClass} right-[calc(var(--peek)-1.375rem)]`}
             >
               <Chevron direction="right" />
             </button>
@@ -189,7 +196,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
         )}
       </div>
 
-      <div className="mx-auto flex min-h-11 w-[80%] flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:w-[70%]">
+      <div className="mx-auto flex min-h-11 w-[calc(100%-2*var(--peek))] flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="text-[0.95rem] text-muted" aria-live="polite">
           {current?.caption}
           <span className="sr-only">{` Photo ${Math.min(active, count - 1) + 1} of ${count}`}</span>
