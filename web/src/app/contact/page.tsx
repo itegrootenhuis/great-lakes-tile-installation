@@ -1,6 +1,6 @@
 import type {Metadata} from 'next'
 import {SectionHeading} from '@/components/section-heading'
-import {mailHref} from '@/lib/contact-links'
+import {MailLink} from '@/components/mail-link'
 import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
 
@@ -9,18 +9,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata(contact.seo, settings, '/contact')
 }
 
-function ContactCard({label, value, href, hint}: {label: string; value: string; href: string; hint: string}) {
+function ContactCard({label, email, hint}: {label: string; email: string; hint: string}) {
   return (
-    <a
-      href={href}
+    <MailLink
+      email={email}
       className="flex flex-col gap-1.5 rounded-[10px] border border-t-4 border-slate-100 border-t-slate bg-card px-7 py-8 no-underline transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(30,58,86,0.4)]"
     >
       <span className="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-slate">{label}</span>
       <span className="font-serif text-[clamp(1.15rem,2.4vw,1.5rem)] font-bold break-words text-navy">
-        {value}
+        {email}
       </span>
       <span className="text-[0.9rem] text-muted">{hint}</span>
-    </a>
+    </MailLink>
   )
 }
 
@@ -34,8 +34,7 @@ export default async function ContactPage() {
         <div className="max-w-[520px]">
           <ContactCard
             label={contact.emailCard.label}
-            value={settings.email}
-            href={mailHref(settings.email)}
+            email={settings.email}
             hint={contact.emailCard.hint}
           />
         </div>

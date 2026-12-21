@@ -1,5 +1,5 @@
 import type {SiteContent} from '@/content/fallback'
-import {mailHref} from '@/lib/contact-links'
+import {MailLink} from '@/components/mail-link'
 
 type FooterProps = {
   footer: SiteContent['settings']['footer']
@@ -14,9 +14,9 @@ export function Footer({footer, email}: FooterProps) {
           <p className="mb-1 font-serif text-[1.2rem] font-bold text-white">{footer.heading}</p>
           <p className="text-footer-muted">{footer.text}</p>
         </div>
-        <a className="self-start text-white no-underline hover:underline" href={mailHref(email)}>
+        <MailLink className="self-start text-white no-underline hover:underline" email={email}>
           {email}
-        </a>
+        </MailLink>
       </div>
       <div className="container-page mt-8 border-t border-white/15 pt-5 text-sm text-footer-muted">
         {footer.copyright}

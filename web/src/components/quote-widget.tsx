@@ -1,7 +1,7 @@
 import Script from 'next/script'
 import type {SiteContent} from '@/content/fallback'
 import {quoteWidget} from '@/config/quote-widget'
-import {mailHref} from '@/lib/contact-links'
+import {MailLink} from '@/components/mail-link'
 
 type QuoteWidgetProps = {
   email: string
@@ -26,9 +26,9 @@ export function QuoteWidget({email, fallback}: QuoteWidgetProps) {
       <p className="mb-2 font-serif text-[1.35rem] text-navy">{fallback.heading}</p>
       <p>{fallback.text}</p>
       <div className="mt-6 flex justify-center">
-        <a className="btn btn-primary" href={mailHref(email)}>
+        <MailLink className="btn btn-primary" email={email}>
           {fallback.buttonLabel}
-        </a>
+        </MailLink>
       </div>
     </div>
   )

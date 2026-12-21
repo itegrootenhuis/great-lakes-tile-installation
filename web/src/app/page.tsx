@@ -4,7 +4,7 @@ import Link from 'next/link'
 import {LocalBusinessJsonLd} from '@/components/local-business-json-ld'
 import {QuoteWidget} from '@/components/quote-widget'
 import {SectionHeading} from '@/components/section-heading'
-import {mailHref} from '@/lib/contact-links'
+import {MailLink} from '@/components/mail-link'
 import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
 
@@ -28,9 +28,9 @@ export default async function HomePage() {
             <p className="max-w-[34rem] text-[1.15rem] text-muted">{hero.lead}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               {hero.primaryCtaTarget === 'email' ? (
-                <a className="btn btn-primary" href={mailHref(settings.email)}>
+                <MailLink className="btn btn-primary" email={settings.email}>
                   {hero.primaryCtaLabel}
-                </a>
+                </MailLink>
               ) : (
                 <Link className="btn btn-primary" href="/quote">
                   {hero.primaryCtaLabel}
