@@ -2,6 +2,8 @@ import type {Metadata} from 'next'
 import {Inter, Merriweather} from 'next/font/google'
 import {Footer} from '@/components/footer'
 import {Header} from '@/components/header'
+import {buildMetadata} from '@/lib/seo'
+import {siteUrl} from '@/lib/site-url'
 import {getSiteContent} from '@/sanity/content'
 import './globals.css'
 
@@ -18,12 +20,11 @@ const inter = Inter({
 
 export async function generateMetadata(): Promise<Metadata> {
   const {settings} = await getSiteContent()
+  // Defaults for routes without their own metadata (e.g. the 404 page); pages override these.
   return {
-    title: {
-      default: `${settings.businessName} | ${settings.tagline}`,
-      template: `%s | ${settings.businessName}`,
-    },
-    description: settings.seoDescription,
+    ...buildMetadata(settings.defaultSeo, settings),
+    metadataBase: new URL(siteUrl),
+    applicationName: settings.businessName,
   }
 }
 

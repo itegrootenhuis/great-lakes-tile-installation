@@ -1,14 +1,12 @@
 import type {Metadata} from 'next'
 import {QuoteWidget} from '@/components/quote-widget'
 import {SectionHeading} from '@/components/section-heading'
+import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const {settings} = await getSiteContent()
-  return {
-    title: 'Get a Quote',
-    description: `Request a free tile installation quote from ${settings.businessName}.`,
-  }
+  const {settings, quote} = await getSiteContent()
+  return buildMetadata(quote.seo, settings, '/quote')
 }
 
 export default async function QuotePage() {

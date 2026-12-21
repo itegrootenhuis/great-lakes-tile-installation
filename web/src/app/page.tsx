@@ -1,9 +1,17 @@
+import type {Metadata} from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import {LocalBusinessJsonLd} from '@/components/local-business-json-ld'
 import {QuoteWidget} from '@/components/quote-widget'
 import {SectionHeading} from '@/components/section-heading'
 import {telHref} from '@/lib/contact-links'
+import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const {settings, home} = await getSiteContent()
+  return buildMetadata(home.seo, settings, '/')
+}
 
 export default async function HomePage() {
   const {settings, home, quote} = await getSiteContent()
@@ -11,6 +19,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <LocalBusinessJsonLd settings={settings} services={services.items} />
       <section className="hex-pattern py-[clamp(3rem,7vw,5.5rem)]">
         <div className="container-page grid items-center gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[1.1fr_1fr]">
           <div>

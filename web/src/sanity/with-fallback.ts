@@ -1,20 +1,30 @@
 /**
  * Fills every empty string, missing object or empty list in `value` from `fallback`.
- * List items are only kept when all of their text fields are filled in.
+ * Object list items are only kept when all of their text fields are filled in.
+ * A `null` fallback marks an optional field (such as an image) that is passed through as-is.
  */
 export function withFallback<T>(fallback: T, value: unknown): T {
+  if (fallback === null) {
+    return (value ?? null) as T
+  }
+  if (typeof fallback === 'boolean') {
+    return (typeof value === 'boolean' ? value : fallback) as T
+  }
   if (typeof fallback === 'string') {
     return (typeof value === 'string' && value.trim() ? value.trim() : fallback) as T
   }
   if (Array.isArray(fallback)) {
     if (!Array.isArray(value)) return fallback
-    const required = Object.keys(fallback[0] ?? {})
-    const items = value.filter(
-      (item) =>
-        item &&
-        typeof item === 'object' &&
-        required.every((key) => typeof item[key] === 'string' && item[key].trim()),
-    )
+    const sample = fallback[0]
+    const items =
+      sample === undefined || typeof sample === 'string'
+        ? value.filter((item) => typeof item === 'string' && item.trim()).map((item) => item.trim())
+        : value.filter(
+            (item) =>
+              item &&
+              typeof item === 'object' &&
+              Object.keys(sample).every((key) => typeof item[key] === 'string' && item[key].trim()),
+          )
     return (items.length ? items : fallback) as T
   }
   if (fallback && typeof fallback === 'object') {

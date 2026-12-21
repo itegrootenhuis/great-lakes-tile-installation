@@ -1,14 +1,12 @@
 import type {Metadata} from 'next'
 import {SectionHeading} from '@/components/section-heading'
 import {mailHref, telHref} from '@/lib/contact-links'
+import {buildMetadata} from '@/lib/seo'
 import {getSiteContent} from '@/sanity/content'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const {settings} = await getSiteContent()
-  return {
-    title: 'Contact',
-    description: `Contact ${settings.businessName} for a free tile installation estimate.`,
-  }
+  const {settings, contact} = await getSiteContent()
+  return buildMetadata(contact.seo, settings, '/contact')
 }
 
 function ContactCard({label, value, href, hint}: {label: string; value: string; href: string; hint: string}) {

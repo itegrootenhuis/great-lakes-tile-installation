@@ -2,14 +2,26 @@ import {defineQuery} from 'next-sanity'
 
 export const SITE_CONTENT_QUERY = defineQuery(`{
   "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
-    businessName, tagline, serviceArea, phone, email, seoDescription
+    businessName, tagline, serviceArea, phone, email,
+    address{city, region, postalCode},
+    areaServed,
+    socialLinks,
+    defaultSeo{title, description, image}
   },
   "home": *[_type == "homePage" && _id == "homePage"][0]{
+    _updatedAt,
     hero{eyebrow, heading, lead, primaryCtaLabel},
     services{eyebrow, heading, intro, items[]{_key, title, description}},
     whyUs{eyebrow, heading, intro, items[]{_key, title, description}},
-    quote{eyebrow, heading}
+    quote{eyebrow, heading},
+    seo{title, description, image, noIndex}
   },
-  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{eyebrow, heading, intro, closingNote},
-  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{eyebrow, heading, intro, fallback{heading, text}}
+  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{
+    _updatedAt, eyebrow, heading, intro, closingNote,
+    seo{title, description, image, noIndex}
+  },
+  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{
+    _updatedAt, eyebrow, heading, intro, fallback{heading, text},
+    seo{title, description, image, noIndex}
+  }
 }`)

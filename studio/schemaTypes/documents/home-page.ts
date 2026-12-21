@@ -16,6 +16,7 @@ export const homePage = defineType({
     {name: 'services', title: 'Services'},
     {name: 'whyUs', title: 'Why us'},
     {name: 'quote', title: 'Quote section'},
+    {name: 'seo', title: 'SEO'},
   ],
   fields: [
     defineField({
@@ -75,6 +76,12 @@ export const homePage = defineType({
       description: 'The section at the bottom of the home page that holds the quote widget.',
       options: {collapsible: false},
       fields: sectionHeadingFields,
+    }),
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'seo',
+      group: 'seo',
     }),
   ],
   preview: {

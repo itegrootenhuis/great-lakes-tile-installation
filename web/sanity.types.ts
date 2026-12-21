@@ -15,6 +15,27 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type Seo = {
+  _type: "seo";
+  title?: string;
+  description?: string;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  noIndex?: boolean;
+};
+
 export type Feature = {
   _type: "feature";
   title?: string;
@@ -34,6 +55,7 @@ export type QuotePage = {
     heading?: string;
     text?: string;
   };
+  seo?: Seo;
 };
 
 export type ContactPage = {
@@ -46,6 +68,7 @@ export type ContactPage = {
   heading?: string;
   intro?: string;
   closingNote?: string;
+  seo?: Seo;
 };
 
 export type HomePage = {
@@ -84,6 +107,23 @@ export type HomePage = {
     eyebrow?: string;
     heading?: string;
   };
+  seo?: Seo;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
 };
 
 export type SiteSettings = {
@@ -97,7 +137,24 @@ export type SiteSettings = {
   serviceArea?: string;
   phone?: string;
   email?: string;
-  seoDescription?: string;
+  address?: {
+    city?: string;
+    region?: string;
+    postalCode?: string;
+  };
+  areaServed?: Array<string>;
+  socialLinks?: Array<string>;
+  defaultSeo?: {
+    title?: string;
+    description?: string;
+    image?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    };
+  };
 };
 
 export type SanityReleaseMetadata = {
@@ -176,22 +233,6 @@ export type SanityImageMetadata = {
   isOpaque?: boolean;
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
 export type SanityFileAsset = {
   _id: string;
   _type: "sanity.fileAsset";
@@ -258,10 +299,14 @@ export type Slug = {
 };
 
 export type AllSanitySchemaTypes =
+  | SanityImageAssetReference
+  | Seo
   | Feature
   | QuotePage
   | ContactPage
   | HomePage
+  | SanityImageCrop
+  | SanityImageHotspot
   | SiteSettings
   | SanityReleaseMetadata
   | SystemRelease
@@ -269,8 +314,6 @@ export type AllSanitySchemaTypes =
   | SanityImagePalette
   | SanityImageDimensions
   | SanityImageMetadata
-  | SanityImageHotspot
-  | SanityImageCrop
   | SanityFileAsset
   | SanityAssetSourceData
   | SanityImageAsset
@@ -279,7 +322,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SITE_CONTENT_QUERY
-// Query: {  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    businessName, tagline, serviceArea, phone, email, seoDescription  },  "home": *[_type == "homePage" && _id == "homePage"][0]{    hero{eyebrow, heading, lead, primaryCtaLabel},    services{eyebrow, heading, intro, items[]{_key, title, description}},    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},    quote{eyebrow, heading}  },  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{eyebrow, heading, intro, closingNote},  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{eyebrow, heading, intro, fallback{heading, text}}}
+// Query: {  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    businessName, tagline, serviceArea, phone, email,    address{city, region, postalCode},    areaServed,    socialLinks,    defaultSeo{title, description, image}  },  "home": *[_type == "homePage" && _id == "homePage"][0]{    _updatedAt,    hero{eyebrow, heading, lead, primaryCtaLabel},    services{eyebrow, heading, intro, items[]{_key, title, description}},    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},    quote{eyebrow, heading},    seo{title, description, image, noIndex}  },  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{    _updatedAt, eyebrow, heading, intro, closingNote,    seo{title, description, image, noIndex}  },  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{    _updatedAt, eyebrow, heading, intro, fallback{heading, text},    seo{title, description, image, noIndex}  }}
 export type SITE_CONTENT_QUERY_RESULT = {
   settings: {
     businessName: string | null;
@@ -287,9 +330,27 @@ export type SITE_CONTENT_QUERY_RESULT = {
     serviceArea: string | null;
     phone: string | null;
     email: string | null;
-    seoDescription: string | null;
+    address: {
+      city: string | null;
+      region: string | null;
+      postalCode: string | null;
+    } | null;
+    areaServed: Array<string> | null;
+    socialLinks: Array<string> | null;
+    defaultSeo: {
+      title: string | null;
+      description: string | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
   } | null;
   home: {
+    _updatedAt: string;
     hero: {
       eyebrow: string | null;
       heading: string | null;
@@ -320,14 +381,40 @@ export type SITE_CONTENT_QUERY_RESULT = {
       eyebrow: string | null;
       heading: string | null;
     } | null;
+    seo: {
+      title: string | null;
+      description: string | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+      noIndex: boolean | null;
+    } | null;
   } | null;
   contact: {
+    _updatedAt: string;
     eyebrow: string | null;
     heading: string | null;
     intro: string | null;
     closingNote: string | null;
+    seo: {
+      title: string | null;
+      description: string | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+      noIndex: boolean | null;
+    } | null;
   } | null;
   quote: {
+    _updatedAt: string;
     eyebrow: string | null;
     heading: string | null;
     intro: string | null;
@@ -335,13 +422,25 @@ export type SITE_CONTENT_QUERY_RESULT = {
       heading: string | null;
       text: string | null;
     } | null;
+    seo: {
+      title: string | null;
+      description: string | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+      noIndex: boolean | null;
+    } | null;
   } | null;
 };
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    businessName, tagline, serviceArea, phone, email, seoDescription\n  },\n  "home": *[_type == "homePage" && _id == "homePage"][0]{\n    hero{eyebrow, heading, lead, primaryCtaLabel},\n    services{eyebrow, heading, intro, items[]{_key, title, description}},\n    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},\n    quote{eyebrow, heading}\n  },\n  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{eyebrow, heading, intro, closingNote},\n  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{eyebrow, heading, intro, fallback{heading, text}}\n}': SITE_CONTENT_QUERY_RESULT;
+    '{\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    businessName, tagline, serviceArea, phone, email,\n    address{city, region, postalCode},\n    areaServed,\n    socialLinks,\n    defaultSeo{title, description, image}\n  },\n  "home": *[_type == "homePage" && _id == "homePage"][0]{\n    _updatedAt,\n    hero{eyebrow, heading, lead, primaryCtaLabel},\n    services{eyebrow, heading, intro, items[]{_key, title, description}},\n    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},\n    quote{eyebrow, heading},\n    seo{title, description, image, noIndex}\n  },\n  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{\n    _updatedAt, eyebrow, heading, intro, closingNote,\n    seo{title, description, image, noIndex}\n  },\n  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{\n    _updatedAt, eyebrow, heading, intro, fallback{heading, text},\n    seo{title, description, image, noIndex}\n  }\n}': SITE_CONTENT_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
