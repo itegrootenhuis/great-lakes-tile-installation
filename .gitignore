@@ -2,3 +2,7 @@ node_modules/
 .env
 .env.local
 .DS_Store
+
+# Stray scaffold copies; the apps live in web/ and studio/
+/nextjs-great-lakes-tile-installation/
+/studio-great-lakes-tile-installation/
