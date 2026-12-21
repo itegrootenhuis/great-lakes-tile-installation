@@ -45,7 +45,7 @@ Each document ID matches its type name.
 
 | Document        | Fields                                                                                                          | Used on                  |
 | --------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `siteSettings`  | business name, service area, **email**, header button label, footer (heading, text, copyright line), phone (structured data only), city/state/ZIP, areas served, profile links, SEO defaults | Header, footer, all pages, structured data |
+| `siteSettings`  | business name, service area, **email**, email subject line (default "Quote Request"), header button label, footer (heading, text, copyright line), phone (structured data only), city/state/ZIP, areas served, profile links, SEO defaults | Header, footer, all pages, structured data |
 | `homePage`      | hero (eyebrow, heading, intro, button label, button goes to quote page or email), "What we install" and "Why Great Lakes" sections (eyebrow, heading, subheading, cards you can add, remove and drag to reorder), quote section, SEO | `/`                      |
 | `contactPage`   | eyebrow, heading, intro, email card (label, hint), closing note, SEO                                            | `/contact`               |
 | `quotePage`     | eyebrow, heading, intro, message and button label shown while the quote widget is off, SEO                      | `/quote`, home `#quote`  |
