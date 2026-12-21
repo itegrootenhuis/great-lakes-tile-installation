@@ -81,7 +81,7 @@ export default async function HomePage() {
 
       {showGallery && (
         <section id="gallery" className="section">
-          <div className="container-page">
+          <div className="container-page max-w-[960px]">
             <SectionHeading eyebrow={gallery.eyebrow} heading={gallery.heading} intro={gallery.intro} />
             <GalleryCarousel slides={slides} label={gallery.heading} />
           </div>

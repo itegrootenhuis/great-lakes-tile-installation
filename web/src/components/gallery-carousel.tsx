@@ -76,7 +76,7 @@ export function GalleryCarousel({slides, label}: {slides: CarouselSlide[]; label
   const current = slides[Math.min(active, count - 1)]
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown} className="mx-auto max-w-[960px]">
+    <div role="region" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
       <div className="relative">
         <div
           ref={trackRef}
