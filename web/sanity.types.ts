@@ -99,6 +99,21 @@ export type HomePage = {
       } & Feature
     >;
   };
+  gallery?: {
+    eyebrow?: string;
+    heading?: string;
+    intro?: string;
+    images?: Array<{
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      caption?: string;
+      _type: "image";
+      _key: string;
+    }>;
+  };
   whyUs?: {
     eyebrow?: string;
     heading?: string;
@@ -335,7 +350,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SITE_CONTENT_QUERY
-// Query: {  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    businessName, serviceArea, phone, email, emailSubject, emailBody, headerCtaLabel,    footer{heading, text, copyright},    address{city, region, postalCode},    areaServed,    socialLinks,    defaultSeo{title, description, image}  },  "home": *[_type == "homePage" && _id == "homePage"][0]{    _updatedAt,    hero{eyebrow, heading, lead, primaryCtaLabel, primaryCtaTarget},    services{eyebrow, heading, intro, items[]{_key, title, description}},    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},    quote{eyebrow, heading},    seo{title, description, image, noIndex}  },  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{    _updatedAt, eyebrow, heading, intro, emailCard{label, hint}, closingNote,    seo{title, description, image, noIndex}  },  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{    _updatedAt, eyebrow, heading, intro, fallback{heading, text, buttonLabel},    seo{title, description, image, noIndex}  }}
+// Query: {  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    businessName, serviceArea, phone, email, emailSubject, emailBody, headerCtaLabel,    footer{heading, text, copyright},    address{city, region, postalCode},    areaServed,    socialLinks,    defaultSeo{title, description, image}  },  "home": *[_type == "homePage" && _id == "homePage"][0]{    _updatedAt,    hero{eyebrow, heading, lead, primaryCtaLabel, primaryCtaTarget},    services{eyebrow, heading, intro, items[]{_key, title, description}},    gallery{      eyebrow, heading, intro,      images[defined(asset)]{_key, asset, hotspot, crop, alt, caption, "lqip": asset->metadata.lqip}    },    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},    quote{eyebrow, heading},    seo{title, description, image, noIndex}  },  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{    _updatedAt, eyebrow, heading, intro, emailCard{label, hint}, closingNote,    seo{title, description, image, noIndex}  },  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{    _updatedAt, eyebrow, heading, intro, fallback{heading, text, buttonLabel},    seo{title, description, image, noIndex}  }}
 export type SITE_CONTENT_QUERY_RESULT = {
   settings: {
     businessName: string | null;
@@ -386,6 +401,20 @@ export type SITE_CONTENT_QUERY_RESULT = {
         _key: string;
         title: string | null;
         description: string | null;
+      }> | null;
+    } | null;
+    gallery: {
+      eyebrow: string | null;
+      heading: string | null;
+      intro: string | null;
+      images: Array<{
+        _key: string;
+        asset: SanityImageAssetReference;
+        hotspot: SanityImageHotspot | null;
+        crop: SanityImageCrop | null;
+        alt: string | null;
+        caption: string | null;
+        lqip: string | null;
       }> | null;
     } | null;
     whyUs: {
@@ -466,7 +495,7 @@ export type SITE_CONTENT_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    businessName, serviceArea, phone, email, emailSubject, emailBody, headerCtaLabel,\n    footer{heading, text, copyright},\n    address{city, region, postalCode},\n    areaServed,\n    socialLinks,\n    defaultSeo{title, description, image}\n  },\n  "home": *[_type == "homePage" && _id == "homePage"][0]{\n    _updatedAt,\n    hero{eyebrow, heading, lead, primaryCtaLabel, primaryCtaTarget},\n    services{eyebrow, heading, intro, items[]{_key, title, description}},\n    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},\n    quote{eyebrow, heading},\n    seo{title, description, image, noIndex}\n  },\n  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{\n    _updatedAt, eyebrow, heading, intro, emailCard{label, hint}, closingNote,\n    seo{title, description, image, noIndex}\n  },\n  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{\n    _updatedAt, eyebrow, heading, intro, fallback{heading, text, buttonLabel},\n    seo{title, description, image, noIndex}\n  }\n}': SITE_CONTENT_QUERY_RESULT;
+    '{\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    businessName, serviceArea, phone, email, emailSubject, emailBody, headerCtaLabel,\n    footer{heading, text, copyright},\n    address{city, region, postalCode},\n    areaServed,\n    socialLinks,\n    defaultSeo{title, description, image}\n  },\n  "home": *[_type == "homePage" && _id == "homePage"][0]{\n    _updatedAt,\n    hero{eyebrow, heading, lead, primaryCtaLabel, primaryCtaTarget},\n    services{eyebrow, heading, intro, items[]{_key, title, description}},\n    gallery{\n      eyebrow, heading, intro,\n      images[defined(asset)]{_key, asset, hotspot, crop, alt, caption, "lqip": asset->metadata.lqip}\n    },\n    whyUs{eyebrow, heading, intro, items[]{_key, title, description}},\n    quote{eyebrow, heading},\n    seo{title, description, image, noIndex}\n  },\n  "contact": *[_type == "contactPage" && _id == "contactPage"][0]{\n    _updatedAt, eyebrow, heading, intro, emailCard{label, hint}, closingNote,\n    seo{title, description, image, noIndex}\n  },\n  "quote": *[_type == "quotePage" && _id == "quotePage"][0]{\n    _updatedAt, eyebrow, heading, intro, fallback{heading, text, buttonLabel},\n    seo{title, description, image, noIndex}\n  }\n}': SITE_CONTENT_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
