@@ -2,7 +2,7 @@ import {defineQuery} from 'next-sanity'
 
 export const SITE_CONTENT_QUERY = defineQuery(`{
   "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
-    businessName, serviceArea, phone, email, emailSubject, headerCtaLabel,
+    businessName, serviceArea, phone, email, emailSubject, emailBody, headerCtaLabel,
     footer{heading, text, copyright},
     address{city, region, postalCode},
     areaServed,

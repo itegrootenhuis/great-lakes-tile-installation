@@ -1,6 +1,20 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {CogIcon} from '@sanity/icons/Cog'
 
+const DEFAULT_EMAIL_BODY = `Hello Great Lakes Tile Installation,
+
+I'm interested in receiving a free quote for an upcoming project.
+
+Name:
+
+Phone Number:
+
+Project Location:
+
+Project Description:
+
+Thank you!`
+
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Site Settings',
@@ -47,6 +61,15 @@ export const siteSettings = defineType({
       group: 'contact',
       description: 'Pre-filled subject line when a visitor clicks any email link or button on the site.',
       initialValue: 'Quote Request',
+    }),
+    defineField({
+      name: 'emailBody',
+      title: 'Email body',
+      type: 'text',
+      rows: 14,
+      group: 'contact',
+      description: 'Pre-filled message when a visitor clicks any email link or button on the site. Line breaks are kept.',
+      initialValue: DEFAULT_EMAIL_BODY,
     }),
     defineField({
       name: 'headerCtaLabel',
