@@ -1,0 +1,55 @@
+---
+import { quoteWidget, site, telHref, mailHref } from '../config/site';
+
+const { scriptSrc, containerId, attributes } = quoteWidget;
+const enabled = scriptSrc.trim().length > 0;
+---
+
+<div class="quote-widget">
+  {
+    enabled ? (
+      <>
+        <div id={containerId} {...attributes} />
+        <script is:inline async src={scriptSrc} />
+      </>
+    ) : (
+      <div class="quote-fallback">
+        <p class="quote-fallback__lead">Online instant quotes are coming soon.</p>
+        <p>
+          In the meantime, tell us about your project and we'll get back to you with a free
+          estimate.
+        </p>
+        <div class="quote-fallback__actions">
+          <a class="btn btn--primary" href={telHref}>Call {site.phone}</a>
+          <a class="btn btn--ghost" href={mailHref}>Email us</a>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .quote-widget {
+    min-height: 220px;
+  }
+  .quote-fallback {
+    border: 2px dashed var(--slate-300);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    background: var(--white);
+  }
+  .quote-fallback__lead {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+  .quote-fallback__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+</style>

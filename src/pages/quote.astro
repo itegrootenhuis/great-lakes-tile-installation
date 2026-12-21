@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteWidget from '../components/QuoteWidget.astro';
+import { site } from '../config/site';
+---
+
+<Base title="Get a Quote" description={`Request a free tile installation quote from ${site.name}.`}>
+  <section class="section">
+    <div class="container quote">
+      <div class="section-head">
+        <p class="eyebrow">Free estimates</p>
+        <h1>Get a quote</h1>
+        <p>Tell us about your tile project and we'll put together a clear, up-front estimate.</p>
+      </div>
+      <QuoteWidget />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .quote {
+    max-width: 820px;
+  }
+</style>

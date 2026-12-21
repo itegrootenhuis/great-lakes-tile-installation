@@ -1,0 +1,137 @@
+---
+import { site, telHref } from '../config/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/#services', label: 'Services' },
+  { href: '/quote', label: 'Get a Quote' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+
+<header class="header">
+  <div class="container header__inner">
+    <a class="brand" href="/" aria-label={`${site.name} home`}>
+      <span class="brand__mark" aria-hidden="true">
+        <img src="/logo.png" alt="" width="801" height="480" />
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">Great Lakes</span>
+        <span class="brand__sub">Tile Installation</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      {
+        links.map((l) => (
+          <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+      <a class="btn btn--primary nav__call" href={telHref}>{site.phone}</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--slate-100);
+  }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 72px;
+    flex-wrap: wrap;
+    padding-block: 0.6rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+  }
+  /* Crops the Michigan mark out of the full logo image. */
+  .brand__mark {
+    position: relative;
+    width: 58px;
+    height: 60px;
+    overflow: hidden;
+    flex: none;
+    mask-image:
+      linear-gradient(to right, transparent, #000 4px, #000 calc(100% - 4px), transparent),
+      linear-gradient(to bottom, transparent, #000 4px, #000 calc(100% - 4px), transparent);
+    mask-composite: intersect;
+  }
+  .brand__mark img {
+    position: absolute;
+    width: 136px;
+    max-width: none;
+    height: auto;
+    left: -4px;
+    top: -4px;
+  }
+  .brand__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+  .brand__name {
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .brand__sub {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 1.4rem;
+    flex-wrap: wrap;
+  }
+  .nav a:not(.btn) {
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text);
+    padding-block: 0.25rem;
+    border-bottom: 2px solid transparent;
+  }
+  .nav a:not(.btn):hover,
+  .nav a[aria-current='page'] {
+    color: var(--navy);
+    border-bottom-color: var(--slate);
+  }
+  .nav__call {
+    padding: 0.55rem 1.1rem;
+  }
+  @media (max-width: 720px) {
+    .header {
+      position: static;
+    }
+    .nav {
+      width: 100%;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+    }
+    .nav__call {
+      display: none;
+    }
+  }
+</style>

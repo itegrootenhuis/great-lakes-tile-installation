@@ -1,0 +1,26 @@
+{
+  "name": "great-lakes-tile-installation",
+  "version": "1.0.0",
+  "description": "Marketing website for Great Lakes Tile Installation",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itegrootenhuis/great-lakes-tile-installation.git"
+  },
+  "bugs": {
+    "url": "https://github.com/itegrootenhuis/great-lakes-tile-installation/issues"
+  },
+  "homepage": "https://github.com/itegrootenhuis/great-lakes-tile-installation#readme",
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
