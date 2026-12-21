@@ -6,6 +6,20 @@ type SeoImage = Extract<SanityImageSource, {asset: unknown}> | null
 // PLACEHOLDER: kept out of structured data until a real address is entered in Sanity.
 export const PLACEHOLDER_EMAIL = 'your-email@example.com'
 
+const DEFAULT_EMAIL_BODY = `Hello Great Lakes Tile Installation,
+
+I'm interested in receiving a free quote for an upcoming project.
+
+Name:
+
+Phone Number:
+
+Project Location:
+
+Project Description:
+
+Thank you!`
+
 const homeTitle = 'Michigan Tile Installer | Great Lakes Tile Installation'
 const homeDescription =
   'Michigan tile installer for bathrooms, walk-in showers, kitchen backsplashes, tile floors and heated floors. Careful prep, clean job sites, free estimates.'
@@ -19,6 +33,7 @@ export const fallbackContent = {
     phone: '',
     email: PLACEHOLDER_EMAIL,
     emailSubject: 'Quote Request',
+    emailBody: DEFAULT_EMAIL_BODY,
     headerCtaLabel: 'Email for Quote',
     footer: {
       heading: 'Great Lakes Tile Installation',

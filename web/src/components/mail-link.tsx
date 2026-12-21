@@ -5,9 +5,14 @@ type MailLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href' | 'target' | 're
 
 export async function MailLink({email, children, ...props}: MailLinkProps) {
   const {settings} = await getSiteContent()
-  const subject = settings.emailSubject ? `?subject=${encodeURIComponent(settings.emailSubject)}` : ''
+  const query = [
+    settings.emailSubject && `subject=${encodeURIComponent(settings.emailSubject)}`,
+    // RFC 6068: line breaks in a mailto body must be CRLF (%0D%0A).
+    settings.emailBody && `body=${encodeURIComponent(settings.emailBody.replace(/\r?\n/g, '\r\n'))}`,
+  ].filter(Boolean)
+  const href = `mailto:${email}${query.length ? `?${query.join('&')}` : ''}`
   return (
-    <a {...props} href={`mailto:${email}${subject}`} target="_blank" rel="noopener noreferrer">
+    <a {...props} href={href} target="_blank" rel="noopener noreferrer">
       {children ?? email}
     </a>
   )
